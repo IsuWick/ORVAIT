@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { Syne, DM_Sans } from "next/font/google";
 import "./globals.css";
+
+// Self-hosted by next/font. Exposed as CSS variables that globals.css maps to --font-display / --font-body.
+const syne = Syne({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-syne", display: "swap" });
+const dmSans = DM_Sans({ subsets: ["latin"], weight: ["300", "400", "500", "600"], style: ["normal", "italic"], variable: "--font-dm-sans", display: "swap" });
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 
@@ -64,12 +69,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      </head>
-      <body>
+    <html lang="en" className={`${syne.variable} ${dmSans.variable}`}>
+      <body id="top">
         <Script
           id="schema-org-global"
           type="application/ld+json"

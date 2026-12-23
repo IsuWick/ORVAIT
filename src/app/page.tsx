@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { Fragment, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
-import ScrollReveal from "@/components/ScrollReveal";
+import type { ReactNode } from "react";
 import ClientStories, { type ClientStory } from "@/components/ClientStories";
+import LocalTime from "@/components/LocalTime";
+import HeroBackdrop from "@/components/HeroBackdrop";
+import AurumReel from "@/components/AurumReel";
 import "./home.css";
 
 export const metadata: Metadata = {
@@ -43,61 +45,11 @@ export const metadata: Metadata = {
   },
 };
 
-/* ── Icons ───────────────────────────────────────────────────────────────── */
-
-const ArrowIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+const Arrow = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M5 12h14M12 5l7 7-7 7" />
   </svg>
 );
-
-const Icon = ({ d, size = 22, strokeWidth = 1.6 }: { d: string; size?: number; strokeWidth?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d={d} />
-  </svg>
-);
-
-const ICONS = {
-  check:        "M20 6 9 17l-5-5",
-  arrowUpRight: "M7 17 17 7M8 7h9v9",
-  clock:        "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 7v5l3 2",
-  cursor:       "m3 3 7.4 17.8 2.2-7.4 7.4-2.2z",
-  web:          "M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 9h18M6.5 6.5h.01M9 6.5h.01",
-  mobile:       "M7 4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM11 18h2",
-  ai:           "M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z",
-  pos:          "M5 3h14v18l-2.3-1.5L14.3 21 12 19.5 9.7 21l-2.4-1.5L5 21zM9 8h6M9 12h6M9 16h3",
-  code:         "m16 18 6-6-6-6M8 6l-6 6 6 6M14 4l-4 16",
-  bolt:         "M13 2 3 14h9l-1 8 10-12h-9l1-8z",
-  chart:        "M3 3v18h18M7 14l4-4 3 3 6-6",
-  flow:         "M5 3h4v4H5zM15 17h4v4h-4zM7 7v4a3 3 0 0 0 3 3h4a3 3 0 0 1 3 3",
-  shield:       "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4",
-  pin:          "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
-  gauge:        "M12 14l4-4M3.3 17a10 10 0 1 1 17.4 0",
-  team:         "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
-  support:      "M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6",
-  mail:         "M3 5h18v14H3zM3 6l9 7 9-7",
-  phone:        "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.9 2z",
-};
-
-/* ── Content ─────────────────────────────────────────────────────────────── */
-
-const heroKpis = [
-  { label: "Applied",     value: "247", trend: "+12%" },
-  { label: "Screened",    value: "89",  trend: "+8%" },
-  { label: "Shortlisted", value: "14",  trend: "Top 6%" },
-];
-
-const heroCandidates = [
-  { name: "Kavinda Perera",  score: 92, status: "Shortlisted", ok: true },
-  { name: "Dilani Silva",    score: 88, status: "Shortlisted", ok: true },
-  { name: "Roshan Fernando", score: 71, status: "In review",   ok: false },
-];
-
-const tickerItems = [
-  { tag: "New",       text: "Hospitality & Tourism packages for hotels, villas and tour operators" },
-  { tag: "Spotlight", text: "OTA channel management, AI reception, direct booking engines and smart dining" },
-  { tag: "Sri Lanka", text: "From boutique villas in Galle to safari camps in Yala" },
-];
 
 /* ───────────────────────────────────────────────────────────────────────────
    CLIENT STORIES
@@ -248,59 +200,46 @@ const clientStories: ClientStory[] = [
 ];
 
 const services = [
-  { icon: ICONS.web,    title: "Web Development",        desc: "Fast, search-optimised websites and web platforms designed to turn visitors into customers.",       tags: ["Corporate sites", "E-commerce", "Web apps"] },
-  { icon: ICONS.mobile, title: "Mobile App Development", desc: "Polished iOS and Android apps that your customers enjoy using — and keep coming back to.",            tags: ["iOS", "Android", "Cross-platform"] },
-  { icon: ICONS.ai,     title: "AI Solutions",           desc: "Custom models, assistants and intelligent features trained on your data and industry context.",       tags: ["AI assistants", "Machine learning", "AI consulting"] },
-  { icon: ICONS.pos,    title: "POS Systems",            desc: "Point-of-sale and inventory systems built for retail, restaurants and hospitality businesses.",       tags: ["Retail", "Restaurants", "Inventory"] },
-  { icon: ICONS.code,   title: "Custom Software",        desc: "Bespoke platforms built around your workflow — fully owned by you and engineered to scale.",           tags: ["ERP & CRM", "Integrations", "APIs"] },
-  { icon: ICONS.bolt,   title: "Business Automation",    desc: "Automate time-consuming workflows, from invoicing to onboarding, and cut manual effort by 60–90%.", tags: ["Workflows", "Data & BI", "Reporting"] },
+  { title: "Websites",              desc: "Company websites, online stores and web apps that load fast and are easy for your team to update." },
+  { title: "Mobile apps",           desc: "iOS and Android apps for your customers or your staff, built once and released on both stores." },
+  { title: "POS & inventory",       desc: "Point-of-sale, billing and stock systems for shops, restaurants and hotels, including the hardware." },
+  { title: "Custom business software", desc: "Attendance, HR, ordering or reporting tools built around the way your business already works." },
+  { title: "AI & automation",       desc: "Practical uses of AI and automation that remove repetitive work, such as data entry, screening or reporting." },
+  { title: "Hosting, SEO & support", desc: "We move, maintain and look after existing sites so they stay online, up to date and easy to find." },
 ];
 
-const recruitFeatures = ["Timed, proctored assessments", "Custom questions per role", "Real-time integrity monitoring", "Instant auto-scored reports"];
-
-const products = [
-  { icon: ICONS.chart,  name: "OrvaIt Insight", tag: "Analytics",  desc: "AI-powered business intelligence dashboards that surface what matters most, automatically.",        available: true },
-  { icon: ICONS.flow,   name: "OrvaIt Flow",    tag: "Automation", desc: "Intelligent workflow automation that eliminates repetitive tasks and connects your existing tools.", available: true },
-  { icon: ICONS.shield, name: "OrvaIt Guard",   tag: "Security",   desc: "AI-driven cybersecurity monitoring for small and mid-size enterprises in Sri Lanka.",                 available: false },
+const aurumFeatures = [
+  // Titles are kept short so each fits on one line in the flagship card (the card's height follows the video)
+  { title: "Instant virtual try-on", desc: "See a design on a real person within the system." },
+  { title: "Full jewellery view",    desc: "Explore each piece and its details clearly." },
+  { title: "Confident choices",      desc: "Compare designs and choose with confidence." },
+  { title: "For jewellery shops",    desc: "Showcase your collection in a modern way." },
 ];
 
-const values = [
-  { icon: ICONS.pin,     title: "Built for Sri Lanka",   desc: "We understand local business culture, regulations and the practical constraints global vendors overlook." },
-  { icon: ICONS.gauge,   title: "Delivered in weeks",    desc: "Short sprints and weekly demos mean working software fast — not 18-month implementation timelines." },
-  { icon: ICONS.team,    title: "AI-native team",        desc: "Every engineer has production AI experience. We don't outsource or resell — we build it ourselves." },
-  { icon: ICONS.support, title: "Partners after launch", desc: "Ongoing support, model retraining and new features come standard. We don't disappear after go-live." },
-];
-
-const stats = [
-  { num: "40", suffix: "+",  label: "Companies served",    sub: "across Sri Lanka" },
-  { num: "3",  suffix: "×",  label: "Faster hiring",       sub: "vs. manual screening" },
-  { num: "98", suffix: "%",  label: "Client satisfaction", sub: "average NPS score" },
-  { num: "24", suffix: "/7", label: "Platform uptime",     sub: "SLA guaranteed" },
+const otherProducts = [
+  { name: "OrvaIt Recruit", desc: "Timed online assessments that screen job applicants before the interview.", status: "Available", href: "/products/recruit" },
+  { name: "OrvaIt Insight", desc: "Dashboards and reports that pull your business data into one place.", status: "Available" },
+  { name: "OrvaIt Flow",    desc: "Workflow automation that connects the tools you already use.",          status: "Available" },
+  { name: "OrvaIt Guard",   desc: "Security monitoring for small and mid-size businesses.",                status: "Coming soon" },
 ];
 
 const steps = [
-  { step: "01", title: "Discovery",      desc: "We learn your business, challenges and goals in a focused working session.",          meta: "60-minute session" },
-  { step: "02", title: "Architecture",   desc: "We design the solution and map a clear technical roadmap, timeline and quote.",        meta: "Clear scope & pricing" },
-  { step: "03", title: "Build",          desc: "Rapid, iterative development with your feedback built in at every stage.",             meta: "Weekly demos" },
-  { step: "04", title: "Launch & scale", desc: "Seamless deployment followed by monitoring, support and continuous improvement.",       meta: "Ongoing support" },
+  { title: "Talk",    desc: "A free call to understand what you need, and whether we're the right fit." },
+  { title: "Plan",    desc: "A written scope with a clear price and timeline, before any work starts." },
+  { title: "Build",   desc: "We build in short stages and show you progress as we go." },
+  { title: "Support", desc: "After launch we stay on to fix issues, train your team and add what's next." },
 ];
 
-/* ── Section heading ─────────────────────────────────────────────────────── */
-
-function SectionHead({ eyebrow, title, lead, link }: { eyebrow: string; title: ReactNode; lead: string; link: { href: string; label: string } }) {
+/** Section header: small label in the left column, heading and intro on the right. */
+function Head({ label, title, lead }: { label: string; title: ReactNode; lead?: ReactNode }) {
   return (
-    <ScrollReveal direction="up">
-      <div className="home-head">
-        <div>
-          <p className="home-eyebrow">{eyebrow}</p>
-          <h2 className="home-h2">{title}</h2>
-        </div>
-        <div>
-          <p className="home-lead">{lead}</p>
-          <Link href={link.href} className="home-link">{link.label} <ArrowIcon /></Link>
-        </div>
+    <div className="home-head">
+      <p className="home-label">{label}</p>
+      <div>
+        <h2 className="home-h2">{title}</h2>
+        {lead && <p className="home-lead">{lead}</p>}
       </div>
-    </ScrollReveal>
+    </div>
   );
 }
 
@@ -329,11 +268,7 @@ export default function Home() {
               addressRegion: "Western Province",
               addressCountry: "LK",
             },
-            geo: {
-              "@type": "GeoCoordinates",
-              latitude: 6.9271,
-              longitude: 79.8612,
-            },
+            geo: { "@type": "GeoCoordinates", latitude: 6.9271, longitude: 79.8612 },
             areaServed: [
               { "@type": "Country", name: "Sri Lanka" },
               { "@type": "Country", name: "United States" },
@@ -348,13 +283,11 @@ export default function Home() {
             ],
             priceRange: "$$",
             openingHours: "Mo-Fr 09:00-18:00",
-            sameAs: [
-              "https://www.linkedin.com/company/orvait/",
-            ],
+            sameAs: ["https://www.linkedin.com/company/orvait/"],
           }),
         }}
       />
-      {/* WebSite schema — enables Google Sitelinks Search */}
+      {/* WebSite schema */}
       <Script
         id="schema-website"
         type="application/ld+json"
@@ -364,440 +297,216 @@ export default function Home() {
             "@type": "WebSite",
             name: "OrvaIT",
             url: "https://orvait.com",
-            potentialAction: {
-              "@type": "SearchAction",
-              target: {
-                "@type": "EntryPoint",
-                urlTemplate: "https://orvait.com/?q={search_term_string}",
-              },
-              "query-input": "required name=search_term_string",
-            },
           }),
         }}
       />
 
       <div className="home">
 
-        {/* ── ANNOUNCEMENT TICKER ────────────────────────────────────────────── */}
-        <Link
-          href="/services/hospitality-tourism"
-          className="home-ticker"
-          aria-label="New: Hospitality & Tourism packages for hotels, villas and tour operators. Explore packages"
-        >
-          {/* Two identical groups so the loop at -50% is seamless */}
-          <span className="home-ticker-track" aria-hidden="true">
-            {[0, 1].map(group => (
-              <span key={group} className="home-ticker-group">
-                {[0, 1].map(rep => (
-                  <Fragment key={rep}>
-                    {tickerItems.map(t => (
-                      <span key={t.tag} className="home-ticker-item">
-                        <span className="home-ticker-tag">{t.tag}</span>
-                        {t.text}
-                      </span>
-                    ))}
-                    <span className="home-ticker-item home-ticker-cta">Explore packages <ArrowIcon /></span>
-                  </Fragment>
-                ))}
-              </span>
-            ))}
-          </span>
-        </Link>
-
-        {/* ── HERO───────────────────────────────────────────────────────────── */}
+        {/* ── HERO ───────────────────────────────────────────────────────────── */}
         <section className="home-hero">
-          <div className="home-hero-bg" aria-hidden="true" />
-
-          <div className="container home-hero-inner">
-            <div className="home-hero-copy">
-              <div className="home-badge fade-up">
-                <span className="home-badge-tag"><span className="home-dot" />Colombo, Sri Lanka</span>
-                AI-powered software company
-              </div>
-
-              <h1 className="home-h1 fade-up-d1">
-                Software with intelligence built into <span className="home-mark">every layer.</span>
-              </h1>
-
-              <p className="home-lead fade-up-d2">
-                OrvaIT designs and builds websites, mobile apps, AI solutions and POS systems that help Sri Lankan businesses hire smarter, operate faster and grow with confidence.
-              </p>
-
-              <div className="home-actions fade-up-d3">
-                <Link href="/contact" className="home-btn home-btn-primary">
-                  Book a free consultation <ArrowIcon />
-                </Link>
-                <Link href="/products" className="home-btn home-btn-secondary">
-                  Explore products
-                </Link>
-              </div>
-
-              <ul className="home-assurances fade-up-d4">
-                {["Free 30-minute discovery call", "Transparent LKR pricing", "Local team in Colombo"].map(a => (
-                  <li key={a}>
-                    <span className="home-check"><Icon d={ICONS.check} size={11} strokeWidth={3} /></span>
-                    {a}
-                  </li>
-                ))}
-              </ul>
+          <HeroBackdrop />
+          <div className="container">
+            <div className="home-hero-top">
+              <p>Software studio · Colombo, Sri Lanka</p>
+              <p className="home-hero-time"><span className="home-dot" aria-hidden="true" />Colombo <LocalTime /></p>
             </div>
 
-            {/* Product preview — decorative */}
-            <div className="home-visual fade-up-d2" aria-hidden="true">
-              <div className="home-window">
-                <div className="home-window-bar">
-                  <i /><i /><i />
-                  <div className="home-window-url">app.orvait.com/recruit</div>
-                </div>
+            <h1 className="home-h1">
+              We build software for growing businesses in Sri&nbsp;Lanka.
+            </h1>
 
-                <div className="home-window-body">
-                  <div className="home-window-head">
-                    <div>
-                      <p className="home-window-title">Hiring pipeline</p>
-                      <p className="home-window-sub">Software Engineer · Colombo</p>
-                    </div>
-                    <span className="home-live"><span className="home-dot" />Live</span>
-                  </div>
-
-                  <div className="home-kpis">
-                    {heroKpis.map(k => (
-                      <div key={k.label} className="home-kpi">
-                        <p className="home-kpi-label">{k.label}</p>
-                        <p className="home-kpi-value">{k.value}</p>
-                        <p className="home-kpi-trend">{k.trend}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="home-chart">
-                    <div className="home-chart-head"><span>Applications</span><span>Last 30 days</span></div>
-                    <svg viewBox="0 0 300 72" preserveAspectRatio="none">
-                      <defs>
-                        <linearGradient id="home-chart-fill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#00c9a7" stopOpacity="0.28" />
-                          <stop offset="100%" stopColor="#00c9a7" stopOpacity="0" />
-                        </linearGradient>
-                      </defs>
-                      <path d="M0 58 C30 54 45 38 75 42 S120 28 150 32 S200 14 225 19 S270 8 300 6 V72 H0Z" fill="url(#home-chart-fill)" />
-                      <path d="M0 58 C30 54 45 38 75 42 S120 28 150 32 S200 14 225 19 S270 8 300 6" fill="none" stroke="#00c9a7" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-                    </svg>
-                  </div>
-
-                  <ul className="home-candidates">
-                    {heroCandidates.map(c => (
-                      <li key={c.name}>
-                        <span className="home-avatar">{c.name.split(" ").map(n => n[0]).join("")}</span>
-                        <span className="home-candidate-name">{c.name}</span>
-                        <span className="home-score"><span style={{ width: `${c.score}%` }} /></span>
-                        <span className="home-score-num">{c.score}</span>
-                        <span className={`home-status ${c.ok ? "home-status-ok" : "home-status-wait"}`}>{c.status}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+            <div className="home-hero-row">
+              <p className="home-lead">
+                Websites, mobile apps, POS systems and business tools, designed around how your team actually works and looked after once they&apos;re live.
+              </p>
+              <div className="home-hero-actions">
+                <Link href="/contact" className="home-btn home-btn-primary">Talk to us <Arrow /></Link>
+                <a href="#work" className="home-btn home-btn-secondary">See our work</a>
               </div>
+              <p className="home-now">
+                <span>Now building</span>
+                A POS system for Emeraldbay Resorts, bringing ordering, the restaurant and the front desk into one place.
+              </p>
+            </div>
 
-              <div className="home-float home-float-a">
-                <span className="home-float-icon"><Icon d={ICONS.check} size={16} strokeWidth={2.6} /></span>
-                <div>
-                  <p className="home-float-label">AI screening complete</p>
-                  <p className="home-float-value">12 hours saved</p>
+            <div className="home-logos">
+              <p>Some of the businesses we work with</p>
+              {/* Scrolling strip: the list is repeated so the loop at -50% is seamless; copies are hidden from screen readers */}
+              <div className="home-marquee">
+                <div className="home-marquee-track">
+                  {[0, 1].map(copy => (
+                    <ul key={copy} aria-hidden={copy === 1 ? true : undefined}>
+                      {[...clientStories, ...clientStories].map((c, i) => (
+                        <li key={`${c.name}-${i}`} aria-hidden={i >= clientStories.length ? true : undefined}>
+                          {c.logo
+                            ? <Image src={c.logo} alt={copy === 0 && i < clientStories.length ? c.name : ""} width={44} height={44} />
+                            : <span className="home-logo-mono" aria-hidden="true">{c.monogram}</span>}
+                          <span>{c.name}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ))}
                 </div>
-              </div>
-              <div className="home-float home-float-b">
-                <p className="home-float-value home-float-big">3×</p>
-                <p className="home-float-label">faster time<br />to shortlist</p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* ── CLIENT SUCCESS STORIES ─────────────────────────────────────────── */}
-        <ScrollReveal direction="fade">
-          <section className="home-clients" aria-label="Client success stories">
-            <div className="container">
-              <div className="home-clients-head">
-                <p className="home-eyebrow">Client success stories</p>
-                <h2 className="home-clients-title">Trusted by growing businesses across Sri Lanka</h2>
-                <p className="home-clients-hint">
-                  <Icon d={ICONS.cursor} size={15} />
-                  Hover a client to see their story — tap on mobile
-                </p>
-              </div>
-              <ClientStories stories={clientStories} />
-            </div>
-          </section>
-        </ScrollReveal>
+        {/* ── CLIENT WORK ────────────────────────────────────────────────────── */}
+        <section className="home-section home-section-soft" id="work">
+          <div className="container">
+            <Head
+              label="Recent work"
+              title="Most clients come to us for one project, then stay for the next."
+              lead="What we've built for local businesses, and what came of it. Select a client to read about the work."
+            />
+            <ClientStories stories={clientStories} />
+          </div>
+        </section>
 
         {/* ── SERVICES ───────────────────────────────────────────────────────── */}
         <section className="home-section" id="services">
           <div className="container">
-            <SectionHead
-              eyebrow="What we do"
-              title={<>End-to-end software, <span className="home-mark">engineered for growth.</span></>}
-              lead="From a first website to an AI-powered operations platform — one experienced team takes you from idea to launch and beyond."
-              link={{ href: "/services", label: "Explore all services" }}
+            <Head
+              label="What we do"
+              title="One team for the whole job, from the first plan to the support after launch."
             />
-
-            <ScrollReveal direction="up" threshold={0.05}>
-              <div className="home-services">
-                {services.map(s => (
-                  <Link key={s.title} href="/services" className="home-service">
-                    <span className="home-icon"><Icon d={s.icon} /></span>
-                    <span className="home-service-arrow"><Icon d={ICONS.arrowUpRight} size={18} /></span>
-                    <h3>{s.title}</h3>
-                    <p>{s.desc}</p>
-                    <span className="home-tags">
-                      {s.tags.map(t => <span key={t}>{t}</span>)}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </ScrollReveal>
-
-            <ScrollReveal direction="up" delay={100}>
-              <Link href="/services/hospitality-tourism" className="home-spotlight">
-                <span className="home-spotlight-tag">Industry spotlight</span>
-                <span className="home-spotlight-text">
-                  <strong>Hospitality &amp; Tourism</strong> — specialised digital packages for hotels, villas and tour operators.
-                </span>
-                <span className="home-spotlight-cta">Explore packages <ArrowIcon /></span>
-              </Link>
-            </ScrollReveal>
+            <ul className="home-list">
+              {services.map((s, i) => (
+                <li key={s.title}>
+                  <span className="home-num">{String(i + 1).padStart(2, "0")}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.desc}</p>
+                </li>
+              ))}
+            </ul>
+            <div className="home-list-foot">
+              <p>
+                Run a hotel, villa or tour company?{" "}
+                <Link href="/services/hospitality-tourism" className="home-link">Hospitality &amp; tourism packages <Arrow /></Link>
+              </p>
+              <Link href="/services" className="home-link">All services <Arrow /></Link>
+            </div>
           </div>
         </section>
 
         {/* ── PRODUCTS ───────────────────────────────────────────────────────── */}
         <section className="home-section home-section-soft" id="products">
           <div className="container">
-            <SectionHead
-              eyebrow="Our products"
-              title={<>A suite built for <span className="home-mark">real business problems.</span></>}
-              lead="Ready-made platforms you can deploy in days, not months — each one built with AI at its core."
-              link={{ href: "/products", label: "View all products" }}
+            <Head
+              label="Our products"
+              title="Software we make, run and maintain ourselves."
             />
 
-            <ScrollReveal direction="up" threshold={0.08}>
-              <article className="home-flagship">
-                <div className="home-flagship-body">
-                  <span className="home-chip">Flagship product</span>
-                  <h3 className="home-h3">OrvaIt <span className="home-accent">Recruit</span></h3>
-                  <p className="home-flagship-desc">
-                    The AI-powered candidate assessment platform built for Sri Lankan companies. Screen hundreds of applicants with timed, proctored assessments — and get instant scored reports before your first interview.
-                  </p>
+            {/* ORVA AURUM flagship: details on the left, product reel filling the right half */}
+            <article className="home-flagship" id="aurum">
+              <div className="home-flagship-body">
+                <span className="home-chip">Flagship product</span>
 
-                  <ul className="home-feature-list">
-                    {recruitFeatures.map(f => (
-                      <li key={f}>
-                        <span className="home-check"><Icon d={ICONS.check} size={11} strokeWidth={3} /></span>
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="home-flagship-metrics">
-                    <div>
-                      <p className="home-metric-num">~12h</p>
-                      <p className="home-metric-label">saved per hiring round</p>
-                    </div>
-                    <div>
-                      <p className="home-metric-num">3×</p>
-                      <p className="home-metric-label">faster shortlisting</p>
-                    </div>
-                  </div>
-
-                  <div className="home-flagship-actions">
-                    <Link href="/products/recruit" className="home-btn home-btn-primary">
-                      Learn more <ArrowIcon />
-                    </Link>
-                    <Link href="/contact" className="home-link">Book a demo <ArrowIcon /></Link>
-                  </div>
-                </div>
-
-                <div className="home-flagship-media">
+                <div className="home-flagship-brand">
                   <Image
-                    src="/recrutement2.png"
-                    alt="OrvaIt Recruit AI-powered recruitment platform dashboard"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 640px"
-                    className="home-flagship-img"
+                    src="/Orva%20Aurum%20Virtual%20Jewelry%20Logo.png"
+                    alt="ORVA AURUM logo"
+                    width={1672}
+                    height={941}
+                    sizes="96px"
+                    className="home-flagship-logo"
                   />
+                  <h3 className="home-h3">ORVA <span className="home-gold">AURUM</span></h3>
                 </div>
-              </article>
-            </ScrollReveal>
 
-            <div className="home-products">
-              {products.map((p, i) => (
-                <ScrollReveal key={p.name} direction="up" delay={i * 100} threshold={0.08}>
-                  <Link href="/products" className="home-product">
-                    <div className="home-product-top">
-                      <span className="home-icon"><Icon d={p.icon} /></span>
-                      <span className={`home-status ${p.available ? "home-status-ok" : "home-status-muted"}`}>
-                        {p.available ? "Available" : "Coming soon"}
-                      </span>
-                    </div>
-                    <p className="home-product-tag">{p.tag}</p>
-                    <h3>{p.name}</h3>
-                    <p className="home-product-desc">{p.desc}</p>
-                  </Link>
-                </ScrollReveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── WHY ORVAIT ─────────────────────────────────────────────────────── */}
-        <section className="home-section" id="why-orvait">
-          <div className="container">
-            <div className="home-why">
-              <ScrollReveal direction="up">
-                <div className="home-why-intro">
-                  <p className="home-eyebrow">Why OrvaIT</p>
-                  <h2 className="home-h2">
-                    A technology partner that <span className="home-mark">understands your business.</span>
-                  </h2>
-                  <p className="home-lead">
-                    We combine deep technical expertise with a practical understanding of how Sri Lankan businesses actually operate — so what we build gets used, not shelved.
-                  </p>
-                  <Link href="/about" className="home-link">About OrvaIT <ArrowIcon /></Link>
-                </div>
-              </ScrollReveal>
-
-              <div className="home-values">
-                {values.map((v, i) => (
-                  <ScrollReveal key={v.title} direction="up" delay={i * 80} threshold={0.08}>
-                    <div className="home-value">
-                      <span className="home-value-icon"><Icon d={v.icon} /></span>
-                      <h3>{v.title}</h3>
-                      <p>{v.desc}</p>
-                    </div>
-                  </ScrollReveal>
-                ))}
-              </div>
-            </div>
-
-            <ScrollReveal direction="fade">
-              <div className="home-stats">
-                {stats.map(s => (
-                  <div key={s.label} className="home-stat">
-                    <p className="home-stat-num">{s.num}<span>{s.suffix}</span></p>
-                    <p className="home-stat-label">{s.label}</p>
-                    <p className="home-stat-sub">{s.sub}</p>
-                  </div>
-                ))}
-              </div>
-            </ScrollReveal>
-          </div>
-        </section>
-
-        {/* ── PROCESS ────────────────────────────────────────────────────────── */}
-        <section className="home-section home-section-soft" id="process">
-          <div className="container">
-            <ScrollReveal direction="up">
-              <div className="home-head-center">
-                <p className="home-eyebrow">How we work</p>
-                <h2 className="home-h2">
-                  From first conversation to <span className="home-mark">deployed solution.</span>
-                </h2>
-                <p className="home-lead">
-                  A clear, collaborative process — so you always know what is being built, when, and why.
+                <p className="home-flagship-desc">
+                  Virtual jewellery try-on for jewellery shops: customers see a design on a real person.
                 </p>
-              </div>
-            </ScrollReveal>
 
+                <ul className="home-ticks">
+                  {aurumFeatures.map(f => (
+                    <li key={f.title}>
+                      <span className="home-tick" aria-hidden="true">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                      </span>
+                      <span>{f.title}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="home-flagship-actions">
+                  <Link href="/contact" className="home-btn home-btn-primary">Book a demo <Arrow /></Link>
+                  <a href="#aurum-reel" className="home-link">Watch the reel <Arrow /></a>
+                </div>
+              </div>
+
+              <div className="home-flagship-media">
+                <AurumReel />
+              </div>
+            </article>
+
+            <ul className="home-products">
+              {otherProducts.map(p => (
+                <li key={p.name}>
+                  <Link href={p.href ?? "/products"}>
+                    <span className="home-product-name">
+                      {p.name}
+                      {p.status !== "Available" && <span className="home-soon">{p.status}</span>}
+                    </span>
+                    <span className="home-product-desc">{p.desc}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* ── HOW WE WORK ────────────────────────────────────────────────────── */}
+        <section className="home-section" id="process">
+          <div className="container">
+            <Head
+              label="How we work"
+              title="No surprises on price, scope or timeline."
+              lead="You always know what's being built, what it costs and when it will be ready."
+            />
             <ol className="home-steps">
               {steps.map((s, i) => (
-                <li key={s.step}>
-                  <ScrollReveal direction="up" delay={i * 110} threshold={0.08} style={{ height: "100%" }}>
-                    <div className="home-step">
-                      <div className="home-step-top">
-                        <span className="home-step-num">{s.step}</span>
-                        <span className="home-step-line" />
-                      </div>
-                      <h3>{s.title}</h3>
-                      <p>{s.desc}</p>
-                      <p className="home-step-meta"><Icon d={ICONS.clock} size={14} /> {s.meta}</p>
-                    </div>
-                  </ScrollReveal>
+                <li key={s.title}>
+                  <span className="home-step-num">{String(i + 1).padStart(2, "0")}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.desc}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        {/* ── TESTIMONIAL ────────────────────────────────────────────────────── */}
-        <section className="home-section">
-          <div className="container">
-            <ScrollReveal direction="up">
-              <figure className="home-quote">
-                <svg className="home-quote-mark" width="42" height="32" viewBox="0 0 41 32" aria-hidden="true">
-                  <path fill="currentColor" d="M0 32V19.2C0 8.5 5.6 1.9 16.8 0l1.6 4.8C12.3 6.5 9.3 10 8.8 15.2H16V32H0zm22.4 0V19.2C22.4 8.5 28 1.9 39.2 0l1.6 4.8c-6.1 1.7-9.1 5.2-9.6 10.4h7.2V32H22.4z" />
-                </svg>
-                <blockquote>
-                  <p>
-                    OrvaIt helped us screen 60 candidates in a single weekend. We saved two weeks of interviews and found our best engineer yet.
-                  </p>
-                </blockquote>
-                <figcaption>
-                  <span className="home-avatar home-avatar-lg">DS</span>
-                  <span>
-                    <span className="home-quote-name">Dinesh Samarawickrama</span>
-                    <span className="home-quote-role">CTO, TechBridge Solutions · Colombo</span>
-                  </span>
-                </figcaption>
-              </figure>
-            </ScrollReveal>
-          </div>
-        </section>
-
-        {/* ── CTA ────────────────────────────────────────────────────────────── */}
-        <section className="home-cta-wrap">
-          <div className="container">
-            <ScrollReveal direction="up">
-              <div className="home-cta">
-                <div>
-                  <p className="home-eyebrow">Ready to start?</p>
-                  <h2 className="home-h2">
-                    Let&apos;s build something <span className="home-mark">extraordinary together.</span>
-                  </h2>
-                  <p className="home-cta-text">
-                    Book a free 30-minute discovery call. No commitment, no pressure — just honest advice on what will move your business forward.
-                  </p>
-                  <div className="home-actions">
-                    <Link href="/contact" className="home-btn home-btn-teal">
-                      Book a free call <ArrowIcon />
-                    </Link>
-                    <Link href="/products" className="home-btn home-btn-ghost">
-                      See our products
-                    </Link>
-                  </div>
-                </div>
-
-                <ul className="home-cta-contact">
-                  <li>
-                    <span className="home-cta-icon"><Icon d={ICONS.mail} size={20} /></span>
-                    <span>
-                      <small>Email us</small>
-                      <a href="mailto:hello@orvait.com">hello@orvait.com</a>
-                    </span>
-                  </li>
-                  <li>
-                    <span className="home-cta-icon"><Icon d={ICONS.phone} size={20} /></span>
-                    <span>
-                      <small>Call us</small>
-                      <a href="tel:+94714516562">+94 71 451 6562</a>
-                    </span>
-                  </li>
-                  <li>
-                    <span className="home-cta-icon"><Icon d={ICONS.pin} size={20} /></span>
-                    <span>
-                      <small>Visit us</small>
-                      <strong>Colombo, Sri Lanka · Mon–Fri, 9am–6pm</strong>
-                    </span>
-                  </li>
-                </ul>
+        {/* ── CONTACT ────────────────────────────────────────────────────────── */}
+        <section className="home-contact">
+          <div className="container home-contact-inner">
+            <div>
+              <p className="home-label">Start a project</p>
+              <h2 className="home-h2">Have a project in mind? Let&apos;s talk it through.</h2>
+              <p className="home-lead">
+                Tell us what you need. The first call is free, and we&apos;ll give you an honest view of what it would take.
+              </p>
+              <a href="mailto:hello@orvait.com" className="home-contact-email">hello@orvait.com <Arrow /></a>
+              <div className="home-actions">
+                <Link href="/contact" className="home-btn home-btn-light">Send us a message <Arrow /></Link>
               </div>
-            </ScrollReveal>
+            </div>
+
+            <dl className="home-details">
+              <div>
+                <dt>Email</dt>
+                <dd><a href="mailto:hello@orvait.com">hello@orvait.com</a></dd>
+              </div>
+              <div>
+                <dt>Phone / WhatsApp</dt>
+                <dd><a href="tel:+94714516562">+94 71 451 6562</a></dd>
+              </div>
+              <div>
+                <dt>Office</dt>
+                <dd>Colombo, Sri Lanka<br />Monday to Friday, 9am to 6pm</dd>
+              </div>
+            </dl>
           </div>
         </section>
 

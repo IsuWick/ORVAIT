@@ -48,7 +48,7 @@ export default function ClientStories({ stories }: { stories: ClientStory[] }) {
   return (
     <div className="home-clients-layout">
       <div className="home-client-list">
-        {stories.map(s => {
+        {stories.map((s, i) => {
           const isActive = s.name === active.name;
 
           return (
@@ -66,7 +66,11 @@ export default function ClientStories({ stories }: { stories: ClientStory[] }) {
                   ? <Image src={s.logo} alt="" width={36} height={36} className="home-client-logo" />
                   : s.monogram}
               </span>
-              <span className="home-client-name">{s.name}</span>
+              <span className="home-client-text">
+                <span className="home-client-name">{s.name}</span>
+                <span className="home-client-ind">{s.industry}</span>
+              </span>
+              <span className="home-client-idx" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
               <span className="home-client-chevron" aria-hidden="true"><ChevronIcon /></span>
             </button>
           );

@@ -1,54 +1,117 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file guides Claude Code (claude.ai/code) in this repo. **Read this map before opening files.** Most files are large. Use the line hints with `Read offset/limit` or `Grep` rather than reading whole files.
+
+## Project
+
+OrvaIT company marketing site (https://orvait.com). OrvaIT is a software / AI company in Colombo, Sri Lanka.
+Stack: **Next.js 15.5 App Router, React 19, TypeScript, Tailwind v4** (Tailwind is imported but mostly unused). No backend, no DB, no API routes, no env vars, no tests. `next.config.ts` is empty. Path alias `@/*` → `src/*`.
 
 ## Commands
 
 ```bash
-npm run dev      # start dev server at localhost:3000
-npm run build    # production build (run before deploying)
+npm run dev      # dev server at localhost:3000
+npm run build    # production build (run to verify changes; there is no test suite)
 npm run lint     # ESLint via Next.js
 npm start        # serve production build
 ```
 
-There is no test suite.
+## File map (lines ≈ size)
 
-## Architecture
+```
+src/app/
+  layout.tsx            110  Root: global metadata/SEO, Organization JSON-LD, <Nav/>, <main paddingTop:68px>, <Footer/>
+  globals.css          1011  Global design system (dark theme), see "Styling"
+  home.css             1662  Homepage-only LIGHT theme, every selector scoped under `.home`
+  page.tsx              807  Homepage (/), server component, imports home.css
+  not-found.tsx          18  404 page
+  sitemap.ts / robots.ts     SEO routes (sitemap list is hand-maintained)
+  about/page.tsx        225  HIDDEN: returns null; original page is commented out below line 7
+  careers/page.tsx      483  /careers: `jobs` array (L41), applications via mailto:hr@orvait.com, JobPosting JSON-LD
+  contact/page.tsx      223  /contact: contact cards (L69), <form> at L118 (NOT wired, no submit handler)
+  invoice/page.tsx     1260  /invoice: internal invoice generator ("use client"), FROM identity L5, DEFAULT_DATA L158,
+                             counter in localStorage "orva_inv_counter", prints via window.print(). Not in nav/sitemap.
+  products/page.tsx      40  /products: metadata only, renders ProductsContent
+  products/ProductsContent.tsx 1034  "use client": `products` array L66 (recruit, insight, flow, guard),
+                             3D helpers (Card3D, WireframeCube, OrbitSystem, Particles3D), ANIM_3D css string L8
+  products/recruit/page.tsx 11  /products/recruit: metadata, renders RecruitContent
+  products/recruit/RecruitContent.tsx 1031  "use client": coreFeatures L9, steps L20, integrityFeatures L28,
+                             pricingPlans L37, marqueeTags L43, mockup components from L695
+  services/page.tsx     221  /services: `services` array L39 (6 services)
+  services/hospitality-tourism/page.tsx 775  /services/hospitality-tourism: own inline CSS string `htCss` L19,
+                             PkgCard L244, warm beige palette (not site tokens); hotel + tourism packages
+src/components/
+  Nav.tsx                65  "use client": links (desktop L32, mobile L55); LIGHT_ROUTES=["/"] gives light nav on homepage
+  Footer.tsx             99  Server component: `columns` array at top (Services/Products/Company links), contact, wordmark,
+                             bottom bar. Styles in globals.css (`.site-footer`, `.footer-*`). Don't use <nav> inside it:
+                             globals styles bare `nav` as the fixed top bar.
+  AurumReel.tsx         240  "use client": ORVA AURUM video player. Autoplays WITH SOUND when ≥50% in view (IntersectionObserver);
+                             if the browser refuses sound (no click/tap/key on the page yet) it plays muted and unmutes
+                             at the first page interaction. Pauses off screen; respects a manual pause or mute.
+                             No autoplay for reduced-motion/Save-Data.
+                             Custom controls only (play, seek, time, mute): no download/fullscreen/PiP/cast, context menu
+                             blocked. Any `a[href="#aurum-reel"]` on the page plays it with sound.
+  HeroBackdrop.tsx      150  "use client": homepage hero canvas (dot grid wave, data packets, pointer glow); tune GAP/DOT/GLOW_RADIUS at top
+  ScrollReveal.tsx       47  "use client": IntersectionObserver wrapper; props delay, direction(up|fade|left|right|scale), threshold
+  ClientStories.tsx     135  "use client": homepage client list + story panel; exports ClientStory/ClientStep types
+  LocalTime.tsx          25  "use client": live Colombo time shown in the homepage hero
+public/                      favicon.png, client logos (*logo.*), team photos, recruitment images, Google verification html
+```
 
-**Next.js 15 App Router** — all routes live under `src/app/`. Each route is a `page.tsx` file that is a React Server Component by default. `src/app/layout.tsx` wraps every page with a fixed `<Nav />` and `<Footer />`, and offsets `<main>` by `paddingTop: 68px` (nav height).
+### Homepage (`src/app/page.tsx`) structure
+Editorial design: no icons, mockups, tickers, stats or scroll animations. Keep it that way, and only add real claims.
+Data at top: `clientStories` (~L57, real clients, also drives the hero logo row), `services`, `otherProducts`, `steps`. `Head` helper = section label (left column) + h2/lead (right).
+Sections: hero (Colombo time, "Now building" note, scrolling client logos), #work (ClientStories), #services, #products (ORVA AURUM flagship card `#aurum`: white details half with chip, logo tile + title, `aurumFeatures` ticks and CTAs; reel fills the right half (`.home-flagship-media`, min 16:9). The card's height follows the video, so keep the details column compact (one-line tick titles) or it will grow taller than the video. Then `otherProducts`: Recruit, Insight, Flow, Guard), #process, dark contact band (runs into the footer).
+ORVA AURUM assets in /public: `ORVA AURUM product.mp4` (1920×1080, 60s), `Orva Aurum Virtual Jewelry Logo.png` (navy bg #000d27, which the card matches), `orva-aurum-poster.jpg` (frame at 0:35). There is no Aurum page; links point to `/#aurum`.
+Keep the hero's "Now building" note current: it should name a real ongoing project.
 
-Shared components are in `src/components/`. There are only two: `Nav` and `Footer`. `Footer` is marked `"use client"` because it uses mouse event handlers. Any component that uses browser events, `useState`, `useEffect`, or other client APIs must include `"use client"` at the top.
+### Routes & visibility
+| Route | In Nav | Notes |
+|---|---|---|
+| `/` | logo | light theme |
+| `/products`, `/products/recruit` | Products | |
+| `/services`, `/services/hospitality-tourism` | Services | subpage linked from homepage |
+| `/careers`, `/contact` | yes | |
+| `/about` | commented out | hidden, but still listed in the sitemap |
+| `/invoice` | no | internal tool |
+
+To re-enable About: restore the page in `about/page.tsx` and uncomment the links in Nav.tsx (2 places) and Footer.tsx (L89).
+
+## Conventions
+
+- Pages are Server Components and export `metadata` (title, description, keywords, canonical `https://orvait.com/...`, OpenGraph, Twitter). Interactive pages use the pattern `page.tsx` (metadata) + `XContent.tsx` (`"use client"`).
+- Anything using hooks or browser events needs `"use client"`.
+- Content lives in **const arrays at the top of each page file**. Edit the data, not the JSX.
+- When adding a route, also add it to `sitemap.ts`, Nav.tsx (desktop and mobile lists) and Footer.tsx if it should be linked.
+- Styling mixes CSS classes and inline `style` props. Some pages embed CSS strings in `<style>` tags (ProductsContent, RecruitContent, hospitality-tourism).
+- Company contact details: hello@orvait.com, hr@orvait.com, +94 71 451 6562 (WhatsApp wa.me/94714516562), LinkedIn company/orvait.
 
 ## Styling
 
-All styles are defined in `src/app/globals.css`. Tailwind CSS v4 is imported (`@import "tailwindcss"`) but the project primarily uses hand-written CSS utility classes defined in that file — not Tailwind utility classes. Pages and components use a mix of these CSS class names and inline `style` props.
+Fonts (Syne, DM Sans) load via `next/font/google` in `layout.tsx` as `--font-syne` / `--font-dm-sans`, mapped to `--font-display` / `--font-body`. Never add a font `@import url()` to globals.css: it lands after Tailwind's rules and browsers ignore it. `globals.css` imports Tailwind. Its sections, in order: Typography, Scroll reveal, Keyframes, Backgrounds, Buttons, Cards, Layout, Badges & Chips, Stat numbers, Page hero, Icon box, Nav (+ `nav-light` variant ~L559), Footer, Forms, Scrollbar, responsive grid helpers (~L643–740), Collaborators strip (~L868), and media queries (≤1024 L911, ≤768 L928, ≤480 L988).
 
-**Design tokens** (CSS variables on `:root`):
+**Global tokens (`:root`, dark theme):**
 
 | Token | Value | Role |
 |---|---|---|
-| `--navy` | `#08111f` | Primary background |
-| `--navy-2` | `#0d1e35` | Alternate section background |
-| `--teal` | `#00c9a7` | Accent / CTA |
-| `--white` | `#ffffff` | Primary text |
+| `--navy` / `--navy-2` / `--navy-3` | `#060c19` / `#0a1524` / `#0f1e35` | Backgrounds |
+| `--teal` | `#00c9a7` | Accent / CTA (`--teal-dim`, `--teal-mid`, `--teal-glow` = alpha variants) |
+| `--white`, `--gray-1` | `#fff`, `#f0f4f8` | Headings |
 | `--gray-2` | `#c8d6e5` | Body text |
-| `--gray-3` | `#7a94b0` | Secondary / muted text |
-| `--gray-4` | `#3a5068` | Disabled / tertiary |
-| `--font-display` | Syne | Headings, labels, buttons |
-| `--font-body` | DM Sans | Body copy |
+| `--gray-3` | `#7a94b0` | Muted text |
+| `--gray-4` | `#3a5068` | Tertiary |
+| `--font-display` / `--font-body` | Syne / DM Sans | Headings, labels, buttons / body |
+| `--radius-sm/md/lg/xl` | 10/16/24/32px | |
+| `--ease-out`, `--ease-in-out` | cubic-beziers | |
 
-Key reusable classes: `.container`, `.section`, `.section-sm`, `.card`, `.btn-primary`, `.btn-outline`, `.chip`, `.pill`, `.label`, `.display-xl`, `.display-lg`, `.display-md`, `.teal`, `.grid-bg`, `.glow-teal`, `.fade-up` / `.fade-up-d1–d4`, `.form-input`, `.page-hero`.
+Key classes: `.container`, `.section`, `.section-sm`, `.card`, `.btn-primary`, `.btn-outline`, `.chip`, `.pill`, `.label`, `.display-xl/lg/md`, `.teal`, `.grid-bg`, `.glow-teal`, `.fade-up` / `.fade-up-d1–d4`, `.reveal-*` + `.revealed` (ScrollReveal), `.form-input`, `.page-hero`.
 
-## Content locations
+**Homepage tokens (`home.css`, `.home` scope, light theme):** `--h-bg`, `--h-bg-soft`, `--h-ink`, `--h-body`, `--h-muted`, `--h-line`, `--h-line-2`, `--h-teal`, `--h-teal-ink` (#00806b, use for teal text on white), `--h-amber-ink`, `--h-dark`. h1/h2 use Syne 600; h3 and body use DM Sans. Classes are prefixed `home-` (e.g. `home-section`, `home-section-soft`, `home-head`, `home-split`, `home-btn home-btn-primary`, `home-link`). Keep every new homepage selector under `.home`.
 
-| Content | File |
-|---|---|
-| Brand colours / fonts | `src/app/globals.css` |
-| Site metadata | `src/app/layout.tsx` |
-| Nav links | `src/components/Nav.tsx` |
-| Footer links | `src/components/Footer.tsx` |
-| Homepage | `src/app/page.tsx` |
-| Product details & pricing | `src/app/products/page.tsx` |
-| Services | `src/app/services/page.tsx` |
-| Team & company story | `src/app/about/page.tsx` |
-| Contact details & form | `src/app/contact/page.tsx` |
+## Known gaps
+
+- Keep videos in `public/` well under GitHub's 100 MB file limit (`ORVA AURUM product.mp4` was compressed from 118 MB to ~19 MB: H.264 CRF 24, maxrate 2.5 Mbps, AAC 128k, faststart).
+
+- The contact form has no submit handler or backend.
+- No Privacy Policy or Terms pages exist (the contact form text still mentions a privacy policy).
+- `/about` is hidden but still listed in the sitemap.
