@@ -528,110 +528,9 @@
 .home-wa .home-lead strong { color: var(--h-ink); font-weight: 600; }
 .home-wa-hint { margin-top: 20px; font-size: 0.92rem; color: var(--h-muted); }
 
-.home .wa-panel {
-  padding: 28px;
-  border-radius: 16px;
-  background: var(--h-dark);
-  color: #c8d6e5;
-}
-.home .wa-step { font-size: 0.9rem; font-weight: 600; color: #ffffff; }
-.home .wa-step span { color: var(--h-teal); }
-.home .wa-step + .wa-chips { margin-top: 12px; }
-.home .wa-chips + .wa-step { margin-top: 22px; }
-.home .wa-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.home .wa-chips button {
-  padding: 8px 13px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
-  background: transparent;
-  color: #e6edf5;
-  font: 500 0.85rem var(--font-body);
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-}
-.home .wa-chips button:hover { border-color: rgba(255, 255, 255, 0.45); }
-.home .wa-chips button.is-on { background: #ffffff; border-color: #ffffff; color: var(--h-ink); }
-
-.home .wa-bubble {
-  margin: 26px 0 16px auto;
-  max-width: 88%;
-  padding: 14px 16px;
-  border-radius: 12px 12px 2px 12px;
-  background: #dcf8c6;
-  color: #111b21;
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-.home .wa-send {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 13px 18px;
-  border-radius: 10px;
-  background: var(--h-teal);
-  color: var(--h-dark);
-  font: 600 0.95rem var(--font-body);
-  text-decoration: none;
-  transition: background 0.15s, transform 0.15s;
-}
-.home .wa-send:hover { background: #19dcbb; transform: translateY(-1px); }
-.home .wa-note { margin-top: 12px; font-size: 0.8rem; text-align: center; color: #7a94b0; }
-
 /* ══════════════════════════════════════════════════
    PACKAGES (#pricing): tabs, currency switch, cards
 ══════════════════════════════════════════════════ */
-
-.home .pk-bar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 28px;
-}
-.home .pk-tabs, .home .pk-cur { display: flex; flex-wrap: wrap; gap: 8px; }
-.home .pk-tabs button, .home .pk-cur button {
-  padding: 9px 15px;
-  border: 1px solid var(--h-line-2);
-  border-radius: 8px;
-  background: #ffffff;
-  color: var(--h-ink);
-  font: 500 0.88rem var(--font-body);
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-}
-.home .pk-tabs button:hover, .home .pk-cur button:hover { border-color: var(--h-ink); }
-.home .pk-tabs button.is-on, .home .pk-cur button.is-on { background: var(--h-ink); border-color: var(--h-ink); color: #ffffff; }
-.home .pk-cur { padding: 3px; gap: 2px; border: 1px solid var(--h-line-2); border-radius: 10px; }
-.home .pk-cur button { padding: 6px 12px; border-color: transparent; }
-
-.home .pk-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  list-style: none;
-  animation: homeFade 0.3s ease both;
-}
-.home .pk-card {
-  display: flex;
-  flex-direction: column;
-  padding: 26px 24px 24px;
-  border: 1px solid var(--h-line);
-  border-radius: 14px;
-  background: #ffffff;
-  transition: border-color 0.2s, box-shadow 0.3s, transform 0.5s var(--ease-out);
-  --glare: rgba(0, 201, 167, 0.1);
-}
-.home .pk-card:hover { border-color: var(--h-line-2); box-shadow: 0 18px 40px rgba(15, 21, 32, 0.08); }
-.home .pk-card h3 { font-size: 1.1rem; font-weight: 600; line-height: 1.35; }
-.home .pk-name { margin-top: 4px; font-size: 0.88rem; font-weight: 600; color: var(--h-teal-ink); }
-.home .pk-desc { margin-top: 12px; font-size: 0.93rem; line-height: 1.6; }
-.home .pk-price { display: flex; flex-direction: column; gap: 2px; margin: auto 0 18px; padding-top: 22px; }
-.home .pk-price strong { font-size: 1.12rem; font-weight: 700; color: var(--h-ink); font-variant-numeric: tabular-nums; }
-.home .pk-price span { font-size: 0.82rem; color: var(--h-muted); }
-.home .pk-card .wa-send { color: var(--h-dark); }
 
 /* ══════════════════════════════════════════════════
    PRODUCTS
@@ -1064,7 +963,6 @@
   .home-steps { grid-template-columns: repeat(2, 1fr); gap: 48px 40px; }
   .home-contact-inner { grid-template-columns: 1fr; gap: 56px; }
   .home-wa { grid-template-columns: 1fr; gap: 40px; }
-  .home .pk-grid { grid-template-columns: repeat(2, 1fr); }
 
   /* Clients become a scrollable row above the story panel */
   .home-clients-layout { grid-template-columns: 1fr; gap: 24px; }
@@ -1109,8 +1007,6 @@
 
   .home-details > div { grid-template-columns: 1fr; gap: 4px; }
 
-  .home .wa-panel { padding: 22px 18px; }
-  .home .pk-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 480px) {

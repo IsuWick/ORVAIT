@@ -1,7 +1,8 @@
 /*
   Product pages: /products/<slug>, rendered by products/[slug]/page.tsx.
   OrvaIt Recruit keeps its own larger page at /products/recruit (listed here only for links).
-  Wording follows ProductsContent.tsx; edit both if a product changes.
+  The /products listing (products/page.tsx) also reads this file: name, short, tag, status,
+  the first three feature titles and the price.
 */
 
 export type Product = {
@@ -60,6 +61,13 @@ export const catalog: Product[] = [
     status: "Available",
     href: "/products/recruit",
     accent: "#00c9a7",
+    features: [
+      { title: "AI question generation", desc: "" },
+      { title: "Timed, proctored tests", desc: "" },
+      { title: "Auto-scored, ranked results", desc: "" },
+    ],
+    price: "From Rs. 9,900 a month",
+    whatsapp: "Hi OrvaIT! I'd like to book a demo of OrvaIt Recruit.",
   },
   {
     slug: "insight",

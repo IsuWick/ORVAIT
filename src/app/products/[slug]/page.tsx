@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import AurumReel from "@/components/AurumReel";
+import Orbit from "@/components/Orbit";
 import SplitWords from "@/components/SplitWords";
 import { WhatsAppIcon } from "@/components/WhatsAppPicker";
 import { waLink } from "@/lib/whatsapp";
 import { catalog, pageProducts } from "../catalog";
 import "../../home.css"; // only for the ORVA AURUM reel (its styles live with the homepage card)
-import "./product.css";
+import "../../light.css";
 
 /* Small, light product pages: /products/aurum, /insight, /flow, /guard. Content: ../catalog.ts */
 
@@ -88,22 +88,7 @@ export default async function ProductPage({ params }: Props) {
             </div>
           </div>
 
-          <div className="pp-stage" data-tilt="10" data-loop aria-hidden="true">
-            <div className="pp-scene">
-              <span className="pp-ring" />
-              <span className="pp-ring pp-ring-2" />
-              <div className="pp-orbit" style={{ "--n": orbit.length } as CSSProperties}>
-                {orbit.map((w, i) => (
-                  <span key={w} style={{ "--i": i } as CSSProperties}>{w}</span>
-                ))}
-              </div>
-              <div className="pp-core">
-                {p.logo
-                  ? <Image src={p.logo.src} alt="" width={p.logo.width} height={p.logo.height} sizes="160px" priority />
-                  : <span>{p.monogram}</span>}
-              </div>
-            </div>
-          </div>
+          <Orbit words={orbit} center={p.monogram} logo={p.logo} />
         </div>
       </section>
 

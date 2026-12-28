@@ -22,7 +22,10 @@ npm start        # serve production build
 src/app/
   layout.tsx            110  Root: global metadata/SEO, Organization JSON-LD, <Nav/>, <main paddingTop:68px>, <Footer/>
   globals.css          1011  Global design system (dark theme), see "Styling"
-  home.css             1662  Homepage-only LIGHT theme, every selector scoped under `.home`
+  home.css                   Homepage-only LIGHT theme, every selector scoped under `.home`
+  light.css                  Shared LIGHT page kit for /services, /products, /products/<slug> (wrapper `.pp`, plus
+                             `.pl-*` listing, `.sv-*` services), and the `.wa-*` WhatsApp picker / `.pk-*` packages
+                             used on the homepage too. Imported by each of those pages.
   page.tsx              807  Homepage (/), server component, imports home.css
   not-found.tsx          18  404 page
   sitemap.ts / robots.ts     SEO routes (sitemap list is hand-maintained; blog posts are added from blog/posts.ts)
@@ -34,16 +37,17 @@ src/app/
   contact/page.tsx      223  /contact: contact cards (L69), <form> at L118 (NOT wired, no submit handler)
   invoice/page.tsx     1260  /invoice: internal invoice generator ("use client"), FROM identity L5, DEFAULT_DATA L158,
                              counter in localStorage "orva_inv_counter", prints via window.print(). Not in nav/sitemap.
-  products/page.tsx      40  /products: metadata only, renders ProductsContent
-  products/ProductsContent.tsx 1034  "use client": `products` array L66 (recruit, insight, flow, guard),
-                             3D helpers (Card3D, WireframeCube, OrbitSystem, Particles3D), ANIM_3D css string L8
+  products/page.tsx          /products: light listing (hero + Orbit, ORVA AURUM flagship card, product cards from
+                             catalog.ts, promises, CTA band). Server component.
   products/catalog.ts        Product data for the small product pages (aurum, insight, flow, guard) + links to recruit
-  products/[slug]/page.tsx   /products/aurum|insight|flow|guard: light page (product.css, under `.pp`): hero with 3D
+  products/[slug]/page.tsx   /products/aurum|insight|flow|guard: light page (light.css, under `.pp`): hero with 3D
                              orbiting emblem, Aurum reel, features, who-it's-for, price + WhatsApp CTA, other products
   products/recruit/page.tsx 11  /products/recruit: metadata, renders RecruitContent
   products/recruit/RecruitContent.tsx 1031  "use client": coreFeatures L9, steps L20, integrityFeatures L28,
                              pricingPlans L37, marqueeTags L43, mockup components from L695
-  services/page.tsx     221  /services: `services` array L39 (6 services)
+  services/page.tsx          /services: light page. `services` array (9 services: gets, typical time, best for) and `steps`
+                             at the top; jump links, WhatsApp "Ask about this" per service, hospitality/products callouts,
+                             PackagePicker (#packages), process, CTA band.
   services/hospitality-tourism/page.tsx 775  /services/hospitality-tourism: own inline CSS string `htCss` L19,
                              PkgCard L244, warm beige palette (not site tokens); hotel + tourism packages
 src/components/
@@ -69,6 +73,7 @@ src/components/
                              (pointer 3D tilt + glare, mouse only). data-scrub="tilt"|"parallax" and the top .scroll-progress
                              bar are pure CSS scroll timelines. CSS: "MOTION" in globals.css. Never put data-tilt or
                              data-scrub on the same element as data-reveal (all set transform): nest them.
+  Orbit.tsx                  3D emblem (words circling a centre tile, pointer tilt) used in the light page heroes
   SplitWords.tsx             Headline words rise in on load (CSS only). Used on the homepage, blog and product h1s.
 src/lib/whatsapp.ts          WA_NUMBER and waLink(message): use for every WhatsApp link
 public/                      favicon.png, client logos (*logo.*), team photos, recruitment images, Google verification html
@@ -86,9 +91,11 @@ Keep the hero's "Now building" note current: it should name a real ongoing proje
 | Route | In Nav | Notes |
 |---|---|---|
 | `/` | logo | light theme |
-| `/products`, `/products/recruit` | Products | |
+| `/products` | Products | light theme |
+| `/products/recruit` | via Products | dark theme (own page) |
 | `/products/aurum`, `/insight`, `/flow`, `/guard` | via Products | light theme (Nav `isLightRoute` regex) |
-| `/services`, `/services/hospitality-tourism` | Services | subpage linked from homepage |
+| `/services` | Services | light theme |
+| `/services/hospitality-tourism` | via Services | own warm theme; linked from homepage and /services |
 | `/careers`, `/contact` | yes | |
 | `/blog`, `/blog/[slug]` | Blog | light theme (Nav `isLightRoute`) |
 | `/about` | commented out | hidden, but still listed in the sitemap |
@@ -102,7 +109,7 @@ To re-enable About: restore the page in `about/page.tsx` and uncomment the links
 - Anything using hooks or browser events needs `"use client"`.
 - Content lives in **const arrays at the top of each page file**. Edit the data, not the JSX.
 - When adding a route, also add it to `sitemap.ts`, Nav.tsx (desktop and mobile lists) and Footer.tsx if it should be linked.
-- Styling mixes CSS classes and inline `style` props. Some pages embed CSS strings in `<style>` tags (ProductsContent, RecruitContent, hospitality-tourism).
+- Styling mixes CSS classes and inline `style` props. Some pages embed CSS strings in `<style>` tags (RecruitContent, hospitality-tourism).
 - Company contact details: hello@orvait.com, hr@orvait.com, +94 71 451 6562 (WhatsApp wa.me/94714516562), LinkedIn company/orvait.
 
 ## Styling

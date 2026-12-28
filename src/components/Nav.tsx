@@ -4,9 +4,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 // Routes that render on a white background and need the light nav variant:
-// the homepage, every /blog page, and the light product pages (products/catalog.ts, all but Recruit).
+// the homepage, /services, /products, every /blog page, and the light product pages
+// (products/catalog.ts, all but Recruit). /services/hospitality-tourism and /products/recruit stay dark.
 const isLightRoute = (path: string) =>
-  path === "/" || path === "/blog" || path.startsWith("/blog/") ||
+  ["/", "/services", "/products", "/blog"].includes(path) || path.startsWith("/blog/") ||
   /^\/products\/(aurum|insight|flow|guard)$/.test(path);
 
 export default function Nav() {

@@ -12,6 +12,7 @@ import PackagePicker from "@/components/PackagePicker";
 import SplitWords from "@/components/SplitWords";
 import { WhatsAppIcon } from "@/components/WhatsAppPicker";
 import { waLink } from "@/lib/whatsapp";
+import "./light.css";
 import "./home.css";
 
 export const metadata: Metadata = {
