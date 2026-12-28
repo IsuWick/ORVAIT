@@ -3,12 +3,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-// Routes that render on a white background and need the light nav variant.
-const LIGHT_ROUTES = ["/"];
+// Routes that render on a white background and need the light nav variant:
+// the homepage, every /blog page, and the light product pages (products/catalog.ts, all but Recruit).
+const isLightRoute = (path: string) =>
+  path === "/" || path === "/blog" || path.startsWith("/blog/") ||
+  /^\/products\/(aurum|insight|flow|guard)$/.test(path);
 
 export default function Nav() {
   const pathname = usePathname();
-  const light = LIGHT_ROUTES.includes(pathname);
+  const light = isLightRoute(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -32,6 +35,7 @@ export default function Nav() {
           <li><Link href="/products">Products</Link></li>
           <li><Link href="/services">Services</Link></li>
           {/* <li><Link href="/about">About</Link></li> */}
+          <li><Link href="/blog">Blog</Link></li>
           <li><Link href="/careers">Careers</Link></li>
           <li><Link href="/contact">Contact</Link></li>
           <li>
@@ -56,6 +60,7 @@ export default function Nav() {
         <Link href="/products" onClick={close}>Products</Link>
         <Link href="/services" onClick={close}>Services</Link>
         {/* <Link href="/about" onClick={close}>About</Link> */}
+        <Link href="/blog" onClick={close}>Blog</Link>
         <Link href="/careers" onClick={close}>Careers</Link>
         <Link href="/contact" onClick={close}>Contact</Link>
         <Link href="/contact" className="nav-cta" onClick={close}>Get started</Link>

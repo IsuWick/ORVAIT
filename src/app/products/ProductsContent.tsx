@@ -785,15 +785,11 @@ export default function ProductsContent() {
 
                   <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
                     <Link
-                      href={
-                        p.id === "recruit" && p.status === "Available"
-                          ? "/products/recruit"
-                          : "/contact"
-                      }
+                      href={`/products/${p.id}`}
                       className="btn-primary"
                       style={{ padding: "14px 28px", fontSize: "1rem" }}
                     >
-                      {p.status === "Available" ? "Get started →" : "Join waitlist"}
+                      {p.status === "Available" ? "View product →" : "Join waitlist →"}
                     </Link>
                     <Link
                       href="/contact"

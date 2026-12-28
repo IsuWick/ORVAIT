@@ -25,7 +25,10 @@ src/app/
   home.css             1662  Homepage-only LIGHT theme, every selector scoped under `.home`
   page.tsx              807  Homepage (/), server component, imports home.css
   not-found.tsx          18  404 page
-  sitemap.ts / robots.ts     SEO routes (sitemap list is hand-maintained)
+  sitemap.ts / robots.ts     SEO routes (sitemap list is hand-maintained; blog posts are added from blog/posts.ts)
+  blog/posts.ts              Blog content: `posts` array (newest first), body blocks {h2}|{p}|{ul}. Add posts here only.
+  blog/layout.tsx + blog.css Light reading theme, every selector under `.blog`
+  blog/page.tsx, blog/[slug]/page.tsx  Index + statically generated post pages (BlogPosting JSON-LD, WhatsApp CTA)
   about/page.tsx        225  HIDDEN: returns null; original page is commented out below line 7
   careers/page.tsx      483  /careers: `jobs` array (L41), applications via mailto:hr@orvait.com, JobPosting JSON-LD
   contact/page.tsx      223  /contact: contact cards (L69), <form> at L118 (NOT wired, no submit handler)
@@ -34,6 +37,9 @@ src/app/
   products/page.tsx      40  /products: metadata only, renders ProductsContent
   products/ProductsContent.tsx 1034  "use client": `products` array L66 (recruit, insight, flow, guard),
                              3D helpers (Card3D, WireframeCube, OrbitSystem, Particles3D), ANIM_3D css string L8
+  products/catalog.ts        Product data for the small product pages (aurum, insight, flow, guard) + links to recruit
+  products/[slug]/page.tsx   /products/aurum|insight|flow|guard: light page (product.css, under `.pp`): hero with 3D
+                             orbiting emblem, Aurum reel, features, who-it's-for, price + WhatsApp CTA, other products
   products/recruit/page.tsx 11  /products/recruit: metadata, renders RecruitContent
   products/recruit/RecruitContent.tsx 1031  "use client": coreFeatures L9, steps L20, integrityFeatures L28,
                              pricingPlans L37, marqueeTags L43, mockup components from L695
@@ -55,14 +61,25 @@ src/components/
   ScrollReveal.tsx       47  "use client": IntersectionObserver wrapper; props delay, direction(up|fade|left|right|scale), threshold
   ClientStories.tsx     135  "use client": homepage client list + story panel; exports ClientStory/ClientStep types
   LocalTime.tsx          25  "use client": live Colombo time shown in the homepage hero
+  WhatsAppPicker.tsx         "use client": homepage #start "No forms" picker (business + need chips → wa.me message)
+  PackagePicker.tsx          "use client": homepage #pricing tabs + cards. `tabs` data at top, prices in LKR AND USD
+                             (USD by default, LKR for Asia/Colombo timezone, choice saved in localStorage "orva_currency")
+  Motion.tsx                 "use client", mounted once in layout: data-reveal[="tilt"|"zoom"|"left"|"right"] (fade in on
+                             scroll, stagger with style {"--i": n}), data-loop (CSS loops pause off screen), data-tilt[="deg"]
+                             (pointer 3D tilt + glare, mouse only). data-scrub="tilt"|"parallax" and the top .scroll-progress
+                             bar are pure CSS scroll timelines. CSS: "MOTION" in globals.css. Never put data-tilt or
+                             data-scrub on the same element as data-reveal (all set transform): nest them.
+  SplitWords.tsx             Headline words rise in on load (CSS only). Used on the homepage, blog and product h1s.
+src/lib/whatsapp.ts          WA_NUMBER and waLink(message): use for every WhatsApp link
 public/                      favicon.png, client logos (*logo.*), team photos, recruitment images, Google verification html
 ```
 
 ### Homepage (`src/app/page.tsx`) structure
-Editorial design: no icons, mockups, tickers, stats or scroll animations. Keep it that way, and only add real claims.
+Editorial design: no icons, mockups, tickers or stats. Motion (see Motion.tsx) must stay transform/opacity only, with no per-scroll JS. Only add real claims.
+ORVA AURUM "Book a demo" opens WhatsApp. The hero dot canvas sinks and the text lifts as you scroll (CSS scroll timeline in home.css).
 Data at top: `clientStories` (~L57, real clients, also drives the hero logo row), `services`, `otherProducts`, `steps`. `Head` helper = section label (left column) + h2/lead (right).
-Sections: hero (Colombo time, "Now building" note, scrolling client logos), #work (ClientStories), #services, #products (ORVA AURUM flagship card `#aurum`: white details half with chip, logo tile + title, `aurumFeatures` ticks and CTAs; reel fills the right half (`.home-flagship-media`, min 16:9). The card's height follows the video, so keep the details column compact (one-line tick titles) or it will grow taller than the video. Then `otherProducts`: Recruit, Insight, Flow, Guard), #process, dark contact band (runs into the footer).
-ORVA AURUM assets in /public: `ORVA AURUM product.mp4` (1920×1080, 60s), `Orva Aurum Virtual Jewelry Logo.png` (navy bg #000d27, which the card matches), `orva-aurum-poster.jpg` (frame at 0:35). There is no Aurum page; links point to `/#aurum`.
+Sections: hero (Colombo time, "Now building" note, scrolling client logos), #work (ClientStories), #services, #start (WhatsAppPicker), #pricing (PackagePicker), #products (ORVA AURUM flagship card `#aurum`: white details half with chip, logo tile + title, `aurumFeatures` ticks and CTAs; reel fills the right half (`.home-flagship-media`, min 16:9). The card's height follows the video, so keep the details column compact (one-line tick titles) or it will grow taller than the video. Then `otherProducts`: Recruit, Insight, Flow, Guard), #process, dark contact band (runs into the footer).
+ORVA AURUM assets in /public: `ORVA AURUM product.mp4` (1920×1080, 60s), `Orva Aurum Virtual Jewelry Logo.png` (navy bg #000d27, which the card matches), `orva-aurum-poster.jpg` (frame at 0:35). Its product page is `/products/aurum`.
 Keep the hero's "Now building" note current: it should name a real ongoing project.
 
 ### Routes & visibility
@@ -70,8 +87,10 @@ Keep the hero's "Now building" note current: it should name a real ongoing proje
 |---|---|---|
 | `/` | logo | light theme |
 | `/products`, `/products/recruit` | Products | |
+| `/products/aurum`, `/insight`, `/flow`, `/guard` | via Products | light theme (Nav `isLightRoute` regex) |
 | `/services`, `/services/hospitality-tourism` | Services | subpage linked from homepage |
 | `/careers`, `/contact` | yes | |
+| `/blog`, `/blog/[slug]` | Blog | light theme (Nav `isLightRoute`) |
 | `/about` | commented out | hidden, but still listed in the sitemap |
 | `/invoice` | no | internal tool |
 

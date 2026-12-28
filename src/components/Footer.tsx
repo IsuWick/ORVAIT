@@ -10,23 +10,25 @@ const columns: { title: string; links: [string, string][] }[] = [
       ["POS & inventory", "/services"],
       ["Custom software", "/services"],
       ["AI & automation", "/services"],
+      ["Digital marketing & SEO", "/#pricing"],
       ["Hospitality & tourism", "/services/hospitality-tourism"],
     ],
   },
   {
     title: "Products",
     links: [
-      ["ORVA AURUM", "/#aurum"],
+      ["ORVA AURUM", "/products/aurum"],
       ["OrvaIt Recruit", "/products/recruit"],
-      ["OrvaIt Insight", "/products"],
-      ["OrvaIt Flow", "/products"],
-      ["OrvaIt Guard", "/products"],
+      ["OrvaIt Insight", "/products/insight"],
+      ["OrvaIt Flow", "/products/flow"],
+      ["OrvaIt Guard", "/products/guard"],
     ],
   },
   {
     title: "Company",
     links: [
       // ["About", "/about"],  — page is hidden for now
+      ["Blog", "/blog"],
       ["Careers", "/careers"],
       ["Contact", "/contact"],
     ],
@@ -58,7 +60,7 @@ export default function Footer() {
 
             <ul className="footer-contact">
               <li><a href="mailto:hello@orvait.com">hello@orvait.com</a></li>
-              <li><a href="tel:+94714516562">+94 71 451 6562</a></li>
+              <li><a href="tel:+94714516562">+94 71 451 6562</a> · <a href="https://wa.me/94714516562" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
               <li className="footer-status">
                 <span className="footer-dot" aria-hidden="true" />
                 Colombo <LocalTime /> · Mon–Fri, 9am–6pm

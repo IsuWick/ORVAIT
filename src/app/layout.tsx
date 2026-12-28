@@ -8,6 +8,7 @@ const syne = Syne({ subsets: ["latin"], weight: ["400", "500", "600", "700", "80
 const dmSans = DM_Sans({ subsets: ["latin"], weight: ["300", "400", "500", "600"], style: ["normal", "italic"], variable: "--font-dm-sans", display: "swap" });
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import Motion from "@/components/Motion";
 
 export const metadata: Metadata = {
   title: {
@@ -105,6 +106,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <Footer />
+        <Motion />
+        <div className="scroll-progress" aria-hidden="true" />
       </body>
     </html>
   );

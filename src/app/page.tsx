@@ -2,11 +2,16 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import ClientStories, { type ClientStory } from "@/components/ClientStories";
 import LocalTime from "@/components/LocalTime";
 import HeroBackdrop from "@/components/HeroBackdrop";
 import AurumReel from "@/components/AurumReel";
+import WhatsAppPicker from "@/components/WhatsAppPicker";
+import PackagePicker from "@/components/PackagePicker";
+import SplitWords from "@/components/SplitWords";
+import { WhatsAppIcon } from "@/components/WhatsAppPicker";
+import { waLink } from "@/lib/whatsapp";
 import "./home.css";
 
 export const metadata: Metadata = {
@@ -205,7 +210,9 @@ const services = [
   { title: "POS & inventory",       desc: "Point-of-sale, billing and stock systems for shops, restaurants and hotels, including the hardware." },
   { title: "Custom business software", desc: "Attendance, HR, ordering or reporting tools built around the way your business already works." },
   { title: "AI & automation",       desc: "Practical uses of AI and automation that remove repetitive work, such as data entry, screening or reporting." },
-  { title: "Hosting, SEO & support", desc: "We move, maintain and look after existing sites so they stay online, up to date and easy to find." },
+  { title: "Digital marketing",     desc: "Social media, ad campaigns and content that bring in customers, with a clear monthly report on what worked." },
+  { title: "Advanced SEO",          desc: "Technical fixes, local SEO and content that move you up Google for the searches your customers actually make." },
+  { title: "Long-term partnership", desc: "Your own tech team without hiring one: hosting, support and new features on a simple monthly plan." },
 ];
 
 const aurumFeatures = [
@@ -218,9 +225,9 @@ const aurumFeatures = [
 
 const otherProducts = [
   { name: "OrvaIt Recruit", desc: "Timed online assessments that screen job applicants before the interview.", status: "Available", href: "/products/recruit" },
-  { name: "OrvaIt Insight", desc: "Dashboards and reports that pull your business data into one place.", status: "Available" },
-  { name: "OrvaIt Flow",    desc: "Workflow automation that connects the tools you already use.",          status: "Available" },
-  { name: "OrvaIt Guard",   desc: "Security monitoring for small and mid-size businesses.",                status: "Coming soon" },
+  { name: "OrvaIt Insight", desc: "Dashboards and reports that pull your business data into one place.", status: "Available", href: "/products/insight" },
+  { name: "OrvaIt Flow",    desc: "Workflow automation that connects the tools you already use.",          status: "Available", href: "/products/flow" },
+  { name: "OrvaIt Guard",   desc: "Security monitoring for small and mid-size businesses.",                status: "Coming soon", href: "/products/guard" },
 ];
 
 const steps = [
@@ -230,10 +237,13 @@ const steps = [
   { title: "Support", desc: "After launch we stay on to fix issues, train your team and add what's next." },
 ];
 
+/** Delay index for staggered scroll reveals (see RevealOnScroll). */
+const stagger = (i: number) => ({ "--i": i % 3 } as CSSProperties);
+
 /** Section header: small label in the left column, heading and intro on the right. */
 function Head({ label, title, lead }: { label: string; title: ReactNode; lead?: ReactNode }) {
   return (
-    <div className="home-head">
+    <div className="home-head" data-reveal>
       <p className="home-label">{label}</p>
       <div>
         <h2 className="home-h2">{title}</h2>
@@ -313,7 +323,7 @@ export default function Home() {
             </div>
 
             <h1 className="home-h1">
-              We build software for growing businesses in Sri&nbsp;Lanka.
+              <SplitWords text={"We build software for growing businesses in Sri\u00a0Lanka."} />
             </h1>
 
             <div className="home-hero-row">
@@ -374,7 +384,7 @@ export default function Home() {
             />
             <ul className="home-list">
               {services.map((s, i) => (
-                <li key={s.title}>
+                <li key={s.title} data-reveal style={stagger(i)}>
                   <span className="home-num">{String(i + 1).padStart(2, "0")}</span>
                   <h3>{s.title}</h3>
                   <p>{s.desc}</p>
@@ -391,6 +401,37 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ── WHATSAPP PICKER: two taps, message ready ───────────────────────── */}
+        <section className="home-section home-section-soft" id="start">
+          <div className="container home-wa">
+            <div data-reveal>
+              <p className="home-label">Start on WhatsApp</p>
+              <h2 className="home-h2">Tell us what your business needs. No forms.</h2>
+              <p className="home-lead">
+                We build your <strong>website, app, POS or custom software</strong>, then we bring customers to it with <strong>digital marketing and SEO</strong>. Many clients stay with us as a long-term partner.
+              </p>
+              <p className="home-wa-hint">Tap two answers. WhatsApp opens with your message ready to send, or call us on <a href="tel:+94714516562" className="home-link">+94 71 451 6562</a>.</p>
+            </div>
+            <div data-reveal="right" style={stagger(1)}>
+              <WhatsAppPicker />
+            </div>
+          </div>
+        </section>
+
+        {/* ── PACKAGES & PRICES ──────────────────────────────────────────────── */}
+        <section className="home-section" id="pricing">
+          <div className="container">
+            <Head
+              label="Packages"
+              title="Choose a package and message us."
+              lead="Starting prices, in US dollars or Sri Lankan rupees. We confirm the final price in writing after a free call, before any work starts."
+            />
+            <div data-reveal>
+              <PackagePicker />
+            </div>
+          </div>
+        </section>
+
         {/* ── PRODUCTS ───────────────────────────────────────────────────────── */}
         <section className="home-section home-section-soft" id="products">
           <div className="container">
@@ -400,7 +441,7 @@ export default function Home() {
             />
 
             {/* ORVA AURUM flagship: details on the left, product reel filling the right half */}
-            <article className="home-flagship" id="aurum">
+            <article className="home-flagship" id="aurum" data-scrub="tilt">
               <div className="home-flagship-body">
                 <span className="home-chip">Flagship product</span>
 
@@ -432,8 +473,16 @@ export default function Home() {
                 </ul>
 
                 <div className="home-flagship-actions">
-                  <Link href="/contact" className="home-btn home-btn-primary">Book a demo <Arrow /></Link>
+                  <a
+                    href={waLink("Hi OrvaIT! I'd like to book a demo of ORVA AURUM for my jewellery shop.")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="home-btn home-btn-primary"
+                  >
+                    <WhatsAppIcon /> Book a demo
+                  </a>
                   <a href="#aurum-reel" className="home-link">Watch the reel <Arrow /></a>
+                  <Link href="/products/aurum" className="home-link">Product page <Arrow /></Link>
                 </div>
               </div>
 
@@ -443,9 +492,9 @@ export default function Home() {
             </article>
 
             <ul className="home-products">
-              {otherProducts.map(p => (
-                <li key={p.name}>
-                  <Link href={p.href ?? "/products"}>
+              {otherProducts.map((p, i) => (
+                <li key={p.name} data-reveal style={stagger(i)}>
+                  <Link href={p.href} data-tilt="8">
                     <span className="home-product-name">
                       {p.name}
                       {p.status !== "Available" && <span className="home-soon">{p.status}</span>}
@@ -468,7 +517,7 @@ export default function Home() {
             />
             <ol className="home-steps">
               {steps.map((s, i) => (
-                <li key={s.title}>
+                <li key={s.title} data-reveal style={{ "--i": i } as CSSProperties}>
                   <span className="home-step-num">{String(i + 1).padStart(2, "0")}</span>
                   <h3>{s.title}</h3>
                   <p>{s.desc}</p>
@@ -500,7 +549,11 @@ export default function Home() {
               </div>
               <div>
                 <dt>Phone / WhatsApp</dt>
-                <dd><a href="tel:+94714516562">+94 71 451 6562</a></dd>
+                <dd>
+                  <a href="tel:+94714516562">+94 71 451 6562</a>
+                  {" · "}
+                  <a href="https://wa.me/94714516562?text=Hi%20OrvaIT!%20Can%20we%20talk%3F" target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+                </dd>
               </div>
               <div>
                 <dt>Office</dt>

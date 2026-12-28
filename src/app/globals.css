@@ -146,6 +146,98 @@ h1, h2, h3, h4 {
 .reveal-scale.revealed { opacity: 1; transform: scale(1) translateY(0); }
 
 /* ══════════════════════════════════════════════════
+   MOTION — driven by components/Motion.tsx (see its header for the data- attributes).
+   Rule: animate transform and opacity only. Hidden states apply only once Motion.tsx
+   has added html.reveal-on, so content never stays invisible without JS.
+══════════════════════════════════════════════════ */
+
+/* Reveal once on scroll: default rise, plus 3D tilt / zoom / side variants */
+html.reveal-on [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition: opacity 0.8s var(--ease-out), transform 0.9s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+html.reveal-on [data-reveal="tilt"] {
+  transform: perspective(1200px) rotateX(16deg) translate3d(0, 60px, 0) scale(0.96);
+  transform-origin: 50% 0;
+}
+html.reveal-on [data-reveal="zoom"]  { transform: scale(0.9); }
+html.reveal-on [data-reveal="left"]  { transform: translate3d(-48px, 0, 0); }
+html.reveal-on [data-reveal="right"] { transform: translate3d(48px, 0, 0); }
+html.reveal-on [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* Loops (orbits, floats) run only while on screen */
+html.reveal-on [data-loop]:not(.is-live),
+html.reveal-on [data-loop]:not(.is-live) * { animation-play-state: paused !important; }
+
+/* Pointer tilt with a soft glare. The transition makes it ease back when the pointer leaves. */
+[data-tilt] {
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.5s var(--ease-out);
+}
+[data-tilt].is-tilting { transition-duration: 0.12s; will-change: transform; }
+[data-tilt]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--glare, rgba(255, 255, 255, 0.35)), transparent 55%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+[data-tilt].is-tilting::after { opacity: 1; }
+
+/* Split words: headline rises in word by word on load (components/SplitWords.tsx) */
+.sw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.sw > span { display: inline-block; animation: swUp 0.9s var(--ease-out) both; }
+@keyframes swUp { from { transform: translate3d(0, 105%, 0); } }
+
+/* Reading progress bar: CSS scroll timeline, zero JS. Hidden where unsupported. */
+.scroll-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 300;
+    height: 2px;
+    background: linear-gradient(90deg, #00c9a7, #5eead4);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    animation: progressGrow linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes progressGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* data-scrub="tilt": straightens from a 3D lean as it scrolls into view */
+  [data-scrub="tilt"] {
+    transform-origin: 50% 100%;
+    animation: scrubTilt linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 45%;
+  }
+  @keyframes scrubTilt {
+    from { transform: perspective(1400px) rotateX(24deg) scale(0.9); opacity: 0.35; }
+    to   { transform: none; opacity: 1; }
+  }
+  /* data-scrub="parallax": drifts slower than the page */
+  [data-scrub="parallax"] {
+    animation: scrubParallax linear both;
+    animation-timeline: view();
+  }
+  @keyframes scrubParallax { from { transform: translate3d(0, 40px, 0); } to { transform: translate3d(0, -40px, 0); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.reveal-on [data-reveal] { opacity: 1; transform: none; transition: none; }
+  [data-tilt] { transform: none; }
+  .sw > span, [data-scrub], .scroll-progress { animation: none !important; }
+}
+
+/* ══════════════════════════════════════════════════
    KEYFRAMES
 ══════════════════════════════════════════════════ */
 
